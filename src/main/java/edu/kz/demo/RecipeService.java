@@ -1,8 +1,11 @@
 package edu.kz.demo;
+
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class RecipeService {
 
@@ -13,41 +16,74 @@ public class RecipeService {
     }
 
     public List<Recipe> findAll() {
-        return recipeRepository.findAll();
+        log.info("findAll(): fetching all recipes");
+        List<Recipe> recipes = recipeRepository.findAll();
+        log.debug("findAll(): fetched {} recipes", recipes.size());
+        return recipes;
     }
 
     public Recipe findById(long id) {
-        return recipeRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Recipe not found: " + id));
+        log.info("findById({}): fetching recipe", id);
+
+        return recipeRepository.findById(id).orElseThrow(() -> {
+            log.warn("findById({}): recipe not found", id);
+            return new IllegalArgumentException("Recipe not found: " + id);
+        });
     }
 
     public Recipe save(Recipe recipe) {
+        log.info("save(): creating recipe (title='{}')", recipe != null ? recipe.getTitle() : null);
+
         validate(recipe);
-        return recipeRepository.save(recipe);
+
+        assert recipe != null;
+        Recipe saved = recipeRepository.save(recipe);
+        log.info("save(): recipe created with id={}", saved.getId());
+        return saved;
     }
 
     public Recipe update(long id, Recipe recipe) {
+        log.info("update({}): updating recipe", id);
+
         validate(recipe);
+
         Recipe existing = findById(id);
         existing.setTitle(recipe.getTitle());
         existing.setDescription(recipe.getDescription());
-        return recipeRepository.save(existing);
+
+        Recipe updated = recipeRepository.save(existing);
+        log.info("update({}): recipe updated", id);
+        return updated;
     }
 
     public void deleteById(long id) {
+        log.warn("deleteById({}): deleting recipe", id);
+
         if (!recipeRepository.existsById(id)) {
+            log.warn("deleteById({}): recipe not found", id);
             throw new IllegalArgumentException("Recipe not found: " + id);
         }
+
         recipeRepository.deleteById(id);
+        log.warn("deleteById({}): recipe deleted", id);
     }
 
     private void validate(Recipe recipe) {
-        if (recipe == null) throw new IllegalArgumentException("Recipe is null");
+        if (recipe == null) {
+            log.error("validate(): recipe is null");
+            throw new IllegalArgumentException("Recipe is null");
+        }
+
         if (recipe.getTitle() == null || recipe.getTitle().isBlank()) {
+            log.error("validate(): title is blank");
             throw new IllegalArgumentException("Title is blank");
         }
+
         if (recipe.getDescription() == null || recipe.getDescription().isBlank()) {
+            log.error("validate(): description is blank");
             throw new IllegalArgumentException("Description is blank");
         }
+
+        log.debug("validate(): ok (title='{}')", recipe.getTitle());
     }
 }
