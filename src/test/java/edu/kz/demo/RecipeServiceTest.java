@@ -21,7 +21,7 @@ class RecipeServiceTest {
     @InjectMocks
     private RecipeService recipeService;
 
-    // 1) findAll
+
     @Test
     void shouldReturnAllRecipes() {
         when(recipeRepository.findAll()).thenReturn(List.of(
@@ -35,7 +35,7 @@ class RecipeServiceTest {
         verify(recipeRepository).findAll();
     }
 
-    // 2) findById success
+
     @Test
     void shouldReturnRecipeById() {
         when(recipeRepository.findById(1L))
@@ -46,7 +46,7 @@ class RecipeServiceTest {
         assertEquals("Pizza", result.getTitle());
     }
 
-    // 3) findById not found -> exception
+
     @Test
     void shouldThrowWhenRecipeNotFound() {
         when(recipeRepository.findById(99L)).thenReturn(Optional.empty());
@@ -54,7 +54,7 @@ class RecipeServiceTest {
         assertThrows(IllegalArgumentException.class, () -> recipeService.findById(99L));
     }
 
-    // 4) save success
+
     @Test
     void shouldSaveRecipe() {
         Recipe input = new Recipe(null, "Salad", "Caesar");
@@ -69,7 +69,7 @@ class RecipeServiceTest {
         verify(recipeRepository).save(any(Recipe.class));
     }
 
-    // 5) save validation error
+
     @Test
     void shouldRejectBlankTitleOnSave() {
         Recipe bad = new Recipe(null, "  ", "Desc");
@@ -77,7 +77,7 @@ class RecipeServiceTest {
         verifyNoInteractions(recipeRepository);
     }
 
-    // 6) delete not found -> exception
+
     @Test
     void shouldThrowOnDeleteIfNotExists() {
         when(recipeRepository.existsById(5L)).thenReturn(false);
